@@ -1,0 +1,6 @@
+{
+  "v2.0.0": [
+    { "file": "gptchat-desktop.png", "caption": "DSH Desktop 左侧栏里的球坐标解答与三维交互图" },
+    { "file": "gptchat-spherical-controls.png", "caption": "拖动方位角滑块，投影与公式读数同步更新" }
+  ]
+}

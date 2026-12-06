@@ -126,6 +126,9 @@
       .project-card:hover {
         border-color: var(--muted);
       }
+      .project-card + .project-card {
+        margin-top: 16px;
+      }
       .project-icon {
         width: 72px;
         height: 72px;
@@ -514,6 +517,37 @@
             </a>
           </div>
         </div>
+        <div class="project-card">
+          <img
+            class="project-icon"
+            src="img/gptchat-icon.svg"
+            alt="GPTChat 图标"
+          />
+          <div class="project-info">
+            <div class="project-name">
+              GPTChat
+              <span class="version-pill" id="gptchat-version" title="自动同步 GitHub 最新 Release">…</span>
+            </div>
+            <p class="project-desc">
+              <span data-i18n="gptchat-desc">DeepSeek Harness 桌面聊天插件：官方聊天界面、可拖动数理交互图（DSUI）、官网历史同步与本地 Python 沙箱。</span>
+              <a class="changelog-link" href="/gptchat-changelog.html" data-i18n="changelog-link">更新日志 →</a>
+            </p>
+          </div>
+          <div class="project-actions">
+            <a class="ghost-btn" href="https://github.com/CEQ151/dsh-gptchat" target="_blank" rel="noopener" title="查看源码仓库">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <a class="download-btn" id="gptchat-install" href="https://www.npmjs.com/package/dsh-gptchat" target="_blank" rel="noopener" title="在 DSH 添加插件中输入 dsh-gptchat 一键安装">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 19h16" />
+              </svg>
+              <span>npm</span>
+            </a>
+          </div>
+        </div>
       </section>
 
       <section class="comments-section" id="comments">
@@ -609,6 +643,7 @@
             "about-text": "我是蔡恩祈，也可以叫我 cabbage，现在是上海交通大学的本科生。平时喜欢写一些解决自己需求的小工具，相信简单的东西才容易被真正用起来。",
             projects: "Projects",
             "proj-desc": "Windows 桌面流体备忘录小组件：Markdown 事件细节、子任务、重复任务、日历订阅，常驻桌面即写即看。",
+            "gptchat-desc": "DeepSeek Harness 桌面聊天插件：官方聊天界面、可拖动数理交互图（DSUI）、官网历史同步与本地 Python 沙箱。",
             "changelog-link": "更新日志 →",
             "version-title": "自动同步 GitHub 最新 Release",
             contact: "Contact",
@@ -627,6 +662,7 @@
             "about-text": "I'm Cai Enqi — most people call me cabbage. I study at Shanghai Jiao Tong University and build small tools that solve my own problems, because simple things are the ones that actually get used.",
             projects: "Projects",
             "proj-desc": "A translucent desktop memo widget for Windows: Markdown event details, subtasks, recurring todos and calendar feeds — always on your desktop, always in sight.",
+            "gptchat-desc": "A DeepSeek Harness desktop chat plugin: official chat UI, interactive math & science diagrams (DSUI), web history sync, and a local Python sandbox.",
             "changelog-link": "Changelog →",
             "version-title": "Live-synced from the latest GitHub release",
             contact: "Contact",
@@ -664,6 +700,8 @@
           });
           var vp = document.getElementById("lmw-version");
           if (vp) vp.title = entries["version-title"];
+          var gvp = document.getElementById("gptchat-version");
+          if (gvp) gvp.title = entries["version-title"];
           langBtn.textContent = lang === "zh" ? "EN" : "中文";
           langBtn.title = lang === "zh" ? "切换为英文" : "切换为中文";
         }
@@ -773,6 +811,23 @@
           })
           .catch(function () {
             // API unreachable (e.g. rate limit): badge hides, button falls back to the releases page.
+            if (versionEl) versionEl.style.display = "none";
+          });
+      })();
+
+      // GPTChat: version badge synced from the latest GitHub release.
+      (function () {
+        var API = "https://api.github.com/repos/CEQ151/dsh-gptchat/releases/latest";
+        var versionEl = document.getElementById("gptchat-version");
+        fetch(API)
+          .then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          })
+          .then(function (release) {
+            if (versionEl && release.tag_name) versionEl.textContent = release.tag_name;
+          })
+          .catch(function () {
             if (versionEl) versionEl.style.display = "none";
           });
       })();
