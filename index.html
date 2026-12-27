@@ -135,6 +135,12 @@
         border-radius: 18px;
         flex-shrink: 0;
       }
+      #wallpapers .project-icon {
+        width: 100px;
+        object-fit: cover;
+        object-position: 70% center;
+        border-radius: 12px;
+      }
       .project-info {
         flex: 1;
         min-width: 0;
@@ -550,6 +556,20 @@
         </div>
       </section>
 
+      <section id="wallpapers">
+        <h2 data-i18n="wallpapers">壁纸商店</h2>
+        <div class="project-card">
+          <img class="project-icon" src="https://caienqi-wallpapers.lianyu-love-map-editor.workers.dev/previews/2-38_08.avif" alt="" width="100" height="72" loading="lazy" referrerpolicy="no-referrer" />
+          <div class="project-info">
+            <div class="project-name" data-i18n="collection">哈利·波特与魔法石</div>
+            <p class="project-desc" data-i18n="collection-desc">剧版前两集精选 200 张 4K HDR 宽银幕壁纸 · 整套 ¥1.99</p>
+          </div>
+          <div class="project-actions">
+            <a class="download-btn" id="shop-link" href="https://caienqi-wallpapers.lianyu-love-map-editor.workers.dev/" data-i18n="view-shop" rel="noreferrer">查看壁纸 →</a>
+          </div>
+        </div>
+      </section>
+
       <section class="comments-section" id="comments">
         <h2 data-i18n="comments">留言反馈</h2>
         <div class="giscus-wrap">
@@ -642,6 +662,10 @@
             about: "About",
             "about-text": "我是蔡恩祈，也可以叫我 cabbage，现在是上海交通大学的本科生。平时喜欢写一些解决自己需求的小工具，相信简单的东西才容易被真正用起来。",
             projects: "Projects",
+            wallpapers: "壁纸商店",
+            collection: "哈利·波特与魔法石",
+            "collection-desc": "剧版前两集精选 200 张 4K HDR 宽银幕壁纸 · 整套 ¥1.99",
+            "view-shop": "查看壁纸 →",
             "proj-desc": "Windows 桌面流体备忘录小组件：Markdown 事件细节、子任务、重复任务、日历订阅，常驻桌面即写即看。",
             "gptchat-desc": "DeepSeek Harness 桌面聊天插件：官方聊天界面、可拖动数理交互图（DSUI）、官网历史同步与本地 Python 沙箱。",
             "changelog-link": "更新日志 →",
@@ -661,6 +685,10 @@
             about: "About",
             "about-text": "I'm Cai Enqi — most people call me cabbage. I study at Shanghai Jiao Tong University and build small tools that solve my own problems, because simple things are the ones that actually get used.",
             projects: "Projects",
+            wallpapers: "Wallpaper shop",
+            collection: "Harry Potter",
+            "collection-desc": "200 widescreen 4K HDR wallpapers from the first two episodes of Harry Potter and the Philosopher’s Stone · ¥1.99 for the set",
+            "view-shop": "View wallpapers →",
             "proj-desc": "A translucent desktop memo widget for Windows: Markdown event details, subtasks, recurring todos and calendar feeds — always on your desktop, always in sight.",
             "gptchat-desc": "A DeepSeek Harness desktop chat plugin: official chat UI, interactive math & science diagrams (DSUI), web history sync, and a local Python sandbox.",
             "changelog-link": "Changelog →",
@@ -679,6 +707,12 @@
         var SUN = '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.9 4.9 1.4 1.4" /><path d="m17.7 17.7 1.4 1.4" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.3 17.7-1.4 1.4" /><path d="m19.1 4.9-1.4 1.4" />';
 
         var html = document.documentElement;
+        // Local development uses simulated payments only.
+        if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+          var shopUrl = "http://127.0.0.1:38200/";
+          document.getElementById("shop-link").href = shopUrl;
+          document.querySelector("#wallpapers img").src = new URL("previews/2-38_08.avif", shopUrl).href;
+        }
         var langBtn = document.getElementById("lang-btn");
         var themeBtn = document.getElementById("theme-btn");
         var themeIcon = document.getElementById("theme-icon");
