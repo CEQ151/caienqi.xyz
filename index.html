@@ -10,6 +10,7 @@
     <meta property="og:description" content="上海交通大学本科生" />
     <meta property="og:image" content="avatar.png" />
     <link rel="icon" type="image/png" href="avatar.png" />
+    <link rel="stylesheet" href="theme-switch.css" />
     <style>
       :root {
         --bg: #ffffff;
@@ -274,35 +275,6 @@
       .comments-section { margin-top: 64px; }
       .comments-section .giscus-wrap { margin-top: 6px; }
 
-      /* 右上角悬浮切换钮（语言 / 主题） */
-      .float-controls {
-        position: fixed;
-        top: 22px;
-        right: 22px;
-        z-index: 60;
-        display: flex;
-        gap: 8px;
-      }
-      .float-btn {
-        min-width: 44px;
-        height: 40px;
-        padding: 0 13px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--divider);
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--bg) 78%, transparent);
-        backdrop-filter: blur(8px);
-        color: var(--muted);
-        font-family: inherit;
-        font-size: 13.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: color 0.15s ease, border-color 0.15s ease;
-      }
-      .float-btn:hover { color: var(--text); border-color: var(--muted); }
-      .float-btn svg { width: 17px; height: 17px; }
       .donate-hint { font-size: 13.5px; color: var(--muted); }
 
       .donate-overlay {
@@ -468,10 +440,11 @@
   <body>
     <div class="float-controls">
       <button class="float-btn" id="lang-btn" type="button" title="Switch language">EN</button>
-      <button class="float-btn" id="theme-btn" type="button" title="切换主题">
-        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      <button id="theme-btn" type="button" role="switch" aria-checked="false" aria-label="深色模式">
+        <canvas aria-hidden="true"></canvas>
       </button>
     </div>
+    <script src="theme-switch.js"></script>
     <div class="container">
       <header>
         <img class="avatar" src="avatar.png" alt="蔡恩祈的头像" />
@@ -652,8 +625,7 @@
     </div>
 
     <script>
-      // Language + theme switches: choices persist in localStorage; when unset the page
-      // follows the browser language / system color scheme.
+      // Language preference defaults to the browser language.
       (function () {
         var I18N = {
           zh: {
@@ -703,8 +675,6 @@
             comments: "Feedback",
           },
         };
-        var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8" />';
-        var SUN = '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.9 4.9 1.4 1.4" /><path d="m17.7 17.7 1.4 1.4" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.3 17.7-1.4 1.4" /><path d="m19.1 4.9-1.4 1.4" />';
 
         var html = document.documentElement;
         // Local development uses simulated payments only.
@@ -714,8 +684,6 @@
           document.querySelector("#wallpapers img").src = new URL("previews/2-38_08.avif", shopUrl).href;
         }
         var langBtn = document.getElementById("lang-btn");
-        var themeBtn = document.getElementById("theme-btn");
-        var themeIcon = document.getElementById("theme-icon");
 
         function stored(key) {
           try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -747,40 +715,24 @@
         function currentLang() {
           return stored("site-lang") || ((navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
         }
-        function currentTheme() {
-          var t = stored("site-theme");
-          if (t === "dark" || t === "light") return t;
-          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
 
         var currentLangValue = currentLang();
         langCache = I18N[currentLangValue];
         applyLang(currentLangValue);
 
-        var themeIcon = document.getElementById("theme-icon");
-        function drawIcon() {
-          themeIcon.innerHTML = currentTheme() === "dark" ? SUN : MOON; // show the target mode
-        }
         function syncGiscus() {
           // Keep the embedded giscus comment widget in step with the site's theme and language.
           var iframe = document.querySelector("iframe.giscus-frame");
           if (!iframe || !iframe.contentWindow) return;
           iframe.contentWindow.postMessage(
-            { giscus: { setConfig: { theme: currentTheme(), lang: currentLangValue === "zh" ? "zh-CN" : "en" } } },
+            { giscus: { setConfig: { theme: window.__siteTheme(), lang: currentLangValue === "zh" ? "zh-CN" : "en" } } },
             "https://giscus.app"
           );
         }
-        drawIcon();
+        window.addEventListener("site-theme-change", syncGiscus);
         // giscus loads lazily/async: re-sync its theme+lang when it has mounted.
         setTimeout(syncGiscus, 1500);
 
-        themeBtn.addEventListener("click", function () {
-          var next = currentTheme() === "dark" ? "light" : "dark";
-          try { localStorage.setItem("site-theme", next); } catch (e) {}
-          html.setAttribute("data-theme", next);
-          drawIcon();
-          syncGiscus();
-        });
         langBtn.addEventListener("click", function () {
           currentLangValue = currentLangValue === "zh" ? "en" : "zh";
           try { localStorage.setItem("site-lang", currentLangValue); } catch (e) {}
@@ -788,13 +740,6 @@
           applyLang(currentLangValue);
           syncGiscus();
         });
-
-        // expose the effective theme for headless screenshot tests
-        window.__siteTheme = function () {
-          var t = stored("site-theme");
-          if (t) return t;
-          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        };
       })();
     </script>
 
